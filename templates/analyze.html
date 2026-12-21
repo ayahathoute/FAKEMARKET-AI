@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block title %}Analyser une annonce | FakeMarket AI{% endblock %}
+
+{% block content %}
+    <div class="quota-bar">
+        {% if current_user %}
+            <div>
+                <span class="status-dot"></span>
+                Forfait <strong>{{ current_plan.name }}</strong> ·
+                {% if remaining_analyses is not none %}
+                    <strong>{{ remaining_analyses }} / {{ current_plan.daily_limit }}</strong> analyses restantes aujourd'hui
+                {% else %}
+                    <strong>Analyses illimitées</strong>
+                {% endif %}
+            </div>
+            {% if current_plan.id == 'gratuit' %}
+                <a href="{{ url_for('subscriptions_page') }}" class="quota-link">Passer en Pro (illimité) →</a>
+            {% endif %}
+        {% else %}
+            <div>
+                <span class="status-dot"></span>
+                Mode invité actif. Connectez-vous pour enregistrer votre abonnement et débloquer les avantages Pro.
+            </div>
+            <a href="{{ url_for('login') }}" class="quota-link">Se connecter →</a>
+        {% endif %}
+    </div>
+
+    <section class="content-section" id="analysis">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">PREMIÈRE ÉTAPE</span>
+                <h2>Analyser une annonce (Photo ou Lien)</h2>
+                <p>Importez une photo ou collez le lien d'une annonce : l'IA lit et remplit automatiquement les caractéristiques.</p>
+            </div>
+            <span class="step-number">01</span>
+        </div>
+
+        <div class="panel analysis-panel">
+            <form id="analysisForm">
+                <label for="listingUrl">Lien de l'annonce</label>
+                <div class="url-input-wrap">
+                    <span class="input-icon">↗</span>
+                    <input type="url" id="listingUrl" placeholder="https://exemple.com/annonce...">
+                </div>
+
+                <div class="separator"><span></span>OU<span></span></div>
+
+                <label for="listingImage" class="upload-area">
+                    <div class="upload-icon">↑</div>
+                    <strong>Déposez votre image ici</strong>
+                    <span>ou cliquez pour parcourir vos fichiers</span>
+                    <small>PNG, JPG, JPEG ou WEBP</small>
+                </label>
+
+                <input type="file" id="listingImage" accept="image/png,image/jpeg,image/jpg,image/webp" hidden>
+                <p id="fileName" class="file-name">Aucune photo sélectionnée</p>
+
+                <button type="submit" class="btn primary-btn full-btn">
+                    Lire et extraire les informations <span>→</span>
+                </button>
+                <p id="formMessage" class="form-message"></p>
+            </form>
+        </div>
+    </section>
+
+    <section class="content-section" id="phoneAnalysis">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">ANALYSE PERSONNALISÉE</span>
+                <h2>Analyse détaillée d'un téléphone</h2>
+                <p>Saisissez directement les caractéristiques du téléphone pour calculer son pourcentage de risque d'arnaque.</p>
+            </div>
+            <span class="step-number">02</span>
+        </div>
+
+        <div class="panel">
+            <form id="phoneForm" class="form-grid">
+                <div class="field">
+                    <label for="brand">Marque</label>
+                    <select id="brand" required>
+                        <option value="">Choisir une marque</option>
+                        <option value="Apple">Apple</option>
+                        <option value="Samsung">Samsung</option>
+                        <option value="Xiaomi">Xiaomi</option>
+                        <option value="Google">Google</option>
+                        <option value="OnePlus">OnePlus</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="model">Modèle</label>
+                    <input type="text" id="model" placeholder="Ex. iPhone 17, Galaxy S25..." required>
+                </div>
+
+                <div class="field">
+                    <label for="storage">Stockage (Go)</label>
+                    <input type="number" id="storage" placeholder="Ex. 128 ou 256" min="1" required>
+                </div>
+
+                <div class="field">
+                    <label for="price">Prix (DH)</label>
+                    <input type="number" id="price" placeholder="Ex. 7000" min="1" required>
+                </div>
+
+                <div class="field">
+                    <label for="battery">Batterie (%)</label>
+                    <input type="number" id="battery" placeholder="Ex. 90" min="1" max="100">
+                </div>
+
+                <div class="field">
+                    <label for="ram">RAM (Go)</label>
+                    <input type="number" id="ram" placeholder="Ex. 8" min="1">
+                </div>
+
+                <div class="field">
+                    <label for="age">Âge du téléphone (années)</label>
+                    <input type="number" id="age" placeholder="Ex. 1" min="0" step="0.5">
+                </div>
+
+                <div class="field">
+                    <label for="sellerAge">Ancienneté du vendeur (mois)</label>
+                    <input type="number" id="sellerAge" min="0" placeholder="Ex. 12">
+                </div>
+
+                <div class="field">
+                    <label for="reviews">Nombre d'avis du vendeur</label>
+                    <input type="number" id="reviews" min="0" placeholder="Ex. 10">
+                </div>
+
+                <div class="field">
+                    <label for="verified">Contact vérifié ?</label>
+                    <select id="verified">
+                        <option value="unknown">Je ne sais pas</option>
+                        <option value="1">Oui</option>
+                        <option value="0">Non</option>
+                    </select>
+                </div>
+
+                <div class="form-submit">
+                    <button type="submit" class="btn primary-btn">
+                        Calculer le pourcentage d'arnaque <span>→</span>
+                    </button>
+                    <p id="phoneMessage" class="form-message"></p>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section id="resultSection" class="content-section result-section" hidden>
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">RAPPORT D'ANALYSE</span>
+                <h2>Résultat de l'analyse</h2>
+                <p>Informations extraites automatiquement et évaluation du risque d'arnaque.</p>
+            </div>
+            <span class="step-number">03</span>
+        </div>
+
+        <div class="panel result-panel">
+            <div id="resultContent"></div>
+
+            <div id="manualInfoSection" hidden>
+                <div class="subsection-heading">
+                    <h3>Vérifier les informations extraites par l'IA</h3>
+                    <p>Tous les champs détectés dans votre photo ou lien ont été remplis automatiquement.</p>
+                </div>
+
+                <form id="completeInfoForm" class="form-grid">
+                    <div class="field">
+                        <label for="brand_manual">Marque du téléphone</label>
+                        <select id="brand_manual" required>
+                            <option value="">Choisir une marque</option>
+                            <option value="Apple">Apple</option>
+                            <option value="Samsung">Samsung</option>
+                            <option value="Xiaomi">Xiaomi</option>
+                            <option value="Google">Google</option>
+                            <option value="OnePlus">OnePlus</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="model_manual">Modèle du téléphone</label>
+                        <input type="text" id="model_manual" placeholder="Ex. iPhone 17" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="storage_gb_manual">Stockage (Go)</label>
+                        <input type="number" id="storage_gb_manual" min="1" placeholder="Ex. 128" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="price_dh_manual">Prix (DH)</label>
+                        <input type="number" id="price_dh_manual" min="1" placeholder="Ex. 7000" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="battery_manual">Batterie (%)</label>
+                        <input type="number" id="battery_manual" min="1" max="100" placeholder="Ex. 90">
+                    </div>
+
+                    <div class="field">
+                        <label for="ram_gb">RAM (Go) (optionnel)</label>
+                        <input type="number" id="ram_gb" min="1" placeholder="Ex. 8">
+                    </div>
+
+                    <div class="field">
+                        <label for="age_years">Âge du téléphone (années) (optionnel)</label>
+                        <input type="number" id="age_years" min="0" step="0.5" placeholder="Ex. 1">
+                    </div>
+
+                    <div class="field">
+                        <label for="seller_age_months">Ancienneté du vendeur</label>
+                        <select id="seller_age_months">
+                            <option value="unknown">Je ne sais pas</option>
+                            <option value="1">Moins de 3 mois</option>
+                            <option value="6">Entre 3 et 12 mois</option>
+                            <option value="18">Entre 1 et 2 ans</option>
+                            <option value="36">Plus de 2 ans</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="seller_reviews">Nombre d'avis du vendeur</label>
+                        <select id="seller_reviews">
+                            <option value="unknown">Je ne sais pas</option>
+                            <option value="0">Aucun avis</option>
+                            <option value="5">Entre 1 et 10 avis</option>
+                            <option value="20">Entre 11 et 30 avis</option>
+                            <option value="50">Plus de 30 avis</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="contact_verified">Contact vérifié ?</label>
+                        <select id="contact_verified">
+                            <option value="unknown">Je ne sais pas</option>
+                            <option value="1">Oui</option>
+                            <option value="0">Non</option>
+                        </select>
+                    </div>
+
+                    <div class="form-submit">
+                        <button type="submit" class="btn primary-btn">
+                            Calculer le pourcentage d'arnaque <span>→</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analyze.js') }}"></script>
+{% endblock %}

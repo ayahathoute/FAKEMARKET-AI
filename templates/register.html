@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Créer un compte | FakeMarket AI{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card panel">
+        <div class="auth-header">
+            <span class="eyebrow">INSCRIPTION RAPIDE</span>
+            <h1>Créer un compte</h1>
+            <p>Rejoignez FakeMarket AI et protégez vos achats de smartphones en ligne.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}" class="auth-form">
+            <div class="field">
+                <label for="full_name">Nom complet</label>
+                <input type="text" id="full_name" name="full_name" placeholder="Ex. Youssef Benali" required>
+            </div>
+
+            <div class="field">
+                <label for="email">Adresse e-mail</label>
+                <input type="email" id="email" name="email" placeholder="exemple@email.com" required>
+            </div>
+
+            <div class="field">
+                <label for="password">Mot de passe (min. 6 caractères)</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" minlength="6" required>
+            </div>
+
+            <div class="field">
+                <label for="confirm_password">Confirmer le mot de passe</label>
+                <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••" minlength="6" required>
+            </div>
+
+            <div class="field">
+                <label for="plan">Forfait de départ</label>
+                <select id="plan" name="plan">
+                    <option value="gratuit" {% if selected_plan == 'gratuit' %}selected{% endif %}>Gratuit — 0 DH / mois (5 analyses / jour)</option>
+                    <option value="pro" {% if selected_plan == 'pro' %}selected{% endif %}>Pro — 49 DH / mois (Analyses illimitées)</option>
+                    <option value="business" {% if selected_plan == 'business' %}selected{% endif %}>Business — 149 DH / mois (Revendeurs & boutiques)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn primary-btn full-btn">
+                Créer mon compte <span>→</span>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Vous avez déjà un compte ?
+            <a href="{{ url_for('login') }}">Se connecter</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

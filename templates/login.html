@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Connexion | FakeMarket AI{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card panel">
+        <div class="auth-header">
+            <span class="eyebrow">ESPACE MEMBRE</span>
+            <h1>Connexion</h1>
+            <p>Connectez-vous pour retrouver votre abonnement, vos quotas d'analyses et votre assistant IA.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
+
+            <div class="field">
+                <label for="email">Adresse e-mail</label>
+                <input type="email" id="email" name="email" placeholder="exemple@email.com" required>
+            </div>
+
+            <div class="field">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" placeholder="Votre mot de passe" required>
+            </div>
+
+            <button type="submit" class="btn primary-btn full-btn">
+                Se connecter <span>→</span>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Pas encore de compte ?
+            <a href="{{ url_for('register') }}">Créer un compte gratuitement</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

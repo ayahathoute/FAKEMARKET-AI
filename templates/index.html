@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}FakeMarket AI | Accueil{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <div class="hero-content">
+            <div class="tag">
+                <span class="status-dot"></span>
+                INTELLIGENCE ARTIFICIELLE · MARCHÉ MAROCAIN
+            </div>
+
+            <h1>
+                Achetez votre smartphone
+                <span>en toute confiance.</span>
+            </h1>
+
+            <p>
+                FakeMarket AI vérifie vos annonces de smartphones en quelques secondes grâce à la lecture
+                automatique (photo & lien), estime un pourcentage de risque d'arnaque réaliste et vous
+                accompagne avec un Chatbot IA dédié.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('analyze_page') }}" class="btn primary-btn">
+                    Ouvrir l'Analyse <span>→</span>
+                </a>
+                <a href="{{ url_for('chatbot_page') }}" class="secondary-btn">
+                    Ouvrir le Chatbot IA
+                </a>
+            </div>
+
+            <div class="hero-trust">
+                <span>✓ Extraction photo (OCR) & lien</span>
+                <span>✓ Pourcentage d'arnaque dynamique</span>
+                <span>✓ Chatbot IA dédié</span>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="visual-glow"></div>
+            <div class="scan-card">
+                <div class="scan-card-top">
+                    <div class="scan-symbol">✦</div>
+                    <span>FAKEMARKET AI</span>
+                    <span class="scan-live">● ACTIF</span>
+                </div>
+                <div class="scan-circle">
+                    <div class="scan-circle-inner">
+                        <span class="scan-check">✓</span>
+                        <strong>AI</strong>
+                        <small>PROTECTION</small>
+                    </div>
+                </div>
+                <div class="scan-lines">
+                    <div><span></span><span></span></div>
+                    <div><span></span><span></span></div>
+                    <div><span></span><span></span></div>
+                </div>
+                <div class="scan-footer">
+                    <span>Détection d'arnaques</span>
+                    <span class="scan-arrow">↗</span>
+                </div>
+            </div>
+            <div class="floating-chip chip-top"><span class="chip-icon">✦</span> Prix marché Maroc</div>
+            <div class="floating-chip chip-bottom"><span class="chip-icon">✓</span> Score 3 % à 100 %</div>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">VOS ESPACES DÉDIÉS</span>
+                <h2>Trois interfaces simples et rapides</h2>
+                <p>Chaque fonctionnalité dispose de sa propre interface claire pour une navigation fluide.</p>
+            </div>
+        </div>
+
+        <div class="spaces-grid">
+            <a href="{{ url_for('analyze_page') }}" class="space-card">
+                <div class="space-icon">⌕</div>
+                <span class="card-eyebrow">INTERFACE 01</span>
+                <h3>Analyse d'annonces</h3>
+                <p>Importez une photo ou un lien d'annonce : les champs se remplissent automatiquement et vous obtenez un pourcentage de risque d'arnaque précis.</p>
+                <span class="space-link">Accéder à l'analyse →</span>
+            </a>
+
+            <a href="{{ url_for('chatbot_page') }}" class="space-card">
+                <div class="space-icon">💬</div>
+                <span class="card-eyebrow">INTERFACE 02</span>
+                <h3>Chatbot FakeMarket AI</h3>
+                <p>Posez toutes vos questions sur un modèle et un prix (ex. « iPhone 17 à 7000 DH ? »), sur le stockage ou sur votre dernière annonce analysée.</p>
+                <span class="space-link">Discuter avec le Chatbot →</span>
+            </a>
+
+            <a href="{{ url_for('subscriptions_page') }}" class="space-card">
+                <div class="space-icon">★</div>
+                <span class="card-eyebrow">INTERFACE 03</span>
+                <h3>Compte & Abonnements</h3>
+                <p>Créez votre compte gratuit ou passez au forfait Pro / Business pour profiter d'analyses illimitées et d'un suivi complet.</p>
+                <span class="space-link">Voir les abonnements →</span>
+            </a>
+        </div>
+    </section>
+{% endblock %}

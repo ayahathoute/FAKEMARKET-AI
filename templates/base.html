@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101c32">
+    <title>{% block title %}FakeMarket AI{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="site-nav">
+        <a href="{{ url_for('home') }}" class="logo">
+            <span class="logo-icon">F</span>
+            <span>FakeMarket <strong>AI</strong></span>
+        </a>
+
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}" class="{% if active_page == 'home' %}active-nav{% endif %}">Accueil</a>
+            <a href="{{ url_for('analyze_page') }}" class="{% if active_page == 'analyze' %}active-nav{% endif %}">Analyser</a>
+            <a href="{{ url_for('chatbot_page') }}" class="{% if active_page == 'chatbot' %}active-nav{% endif %}">Chatbot IA</a>
+            <a href="{{ url_for('subscriptions_page') }}" class="{% if active_page == 'subscriptions' %}active-nav{% endif %}">Abonnements</a>
+        </div>
+
+        <div class="nav-actions">
+            {% if current_user %}
+                <a href="{{ url_for('subscriptions_page') }}" class="user-pill" title="Gérer mon abonnement">
+                    <span class="user-avatar">{{ current_user.full_name[0]|upper }}</span>
+                    <span class="user-name">{{ current_user.full_name.split()[0] }}</span>
+                    <span class="plan-tag plan-{{ current_plan.id }}">{{ current_plan.name }}</span>
+                </a>
+                <a href="{{ url_for('logout') }}" class="nav-btn-outline">Déconnexion</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="nav-btn-outline {% if active_page == 'login' %}active-nav{% endif %}">Connexion</a>
+                <a href="{{ url_for('register') }}" class="nav-btn-primary">Créer un compte</a>
+            {% endif %}
+
+            <button type="button" id="themeToggle" class="theme-toggle" title="Changer le thème">
+                <span id="themeIcon">☀</span>
+                <span id="themeLabel">Clair</span>
+            </button>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        <span>{{ message }}</span>
+                        <button type="button" class="flash-close" onclick="this.parentElement.remove()">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="main-container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <a href="{{ url_for('home') }}" class="logo footer-logo">
+            <span class="logo-icon">F</span>
+            <span>FakeMarket<span class="logo-accent"> AI</span></span>
+        </a>
+        <p>Une technologie intelligente pour des achats de smartphones en toute confiance au Maroc.</p>
+        <span>© 2026 FakeMarket AI - Tous droits réservés.</span>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

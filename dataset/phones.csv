@@ -1,0 +1,12 @@
+brand,model,storage_gb,ram_gb,age_years,condition,price_dh,seller_age_months,seller_reviews,contact_verified,suspicious
+
+Apple,iPhone 13,128,4,2,Good,4500,24,35,1,0
+Apple,iPhone 12,128,4,4,Good,3200,12,18,1,0
+Samsung,Galaxy S22,128,8,3,Good,3500,18,22,1,0
+Samsung,Galaxy A54,128,8,2,Excellent,2100,10,12,1,0
+Xiaomi,Redmi Note 12,128,6,2,Good,1300,8,7,1,0
+Apple,iPhone 13,128,4,2,Good,900,1,0,0,1
+Samsung,Galaxy S21,128,8,4,Fair,900,1,0,0,1
+Xiaomi,Redmi Note 11,64,4,3,Fair,800,6,3,1,0
+Apple,iPhone 14,256,6,1,Excellent,5200,30,50,1,0
+Samsung,Galaxy S23,256,8,1,Excellent,1500,1,0,0,1

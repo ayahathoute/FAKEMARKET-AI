@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Chatbot IA | FakeMarket AI{% endblock %}
+
+{% block content %}
+<section class="content-section chatbot-page-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">ASSISTANT INTELLIGENT DÉDIÉ</span>
+            <h2>Chatbot FakeMarket AI</h2>
+            <p>Vérifiez instantanément le prix d'un smartphone au Maroc, comprenez un score d'arnaque ou demandez conseil avant d'acheter.</p>
+        </div>
+    </div>
+
+    <div class="chatbot-layout">
+        <aside class="chatbot-sidebar panel">
+            <div class="sidebar-block">
+                <span class="card-eyebrow">DERNIÈRE ANNONCE ANALYSÉE</span>
+                <div id="contextSummaryBox" class="context-box">
+                    {% if last_context and last_context.phone_data %}
+                        <strong>{{ last_context.phone_data.model or last_context.phone_data.brand }}</strong>
+                        <p>
+                            {{ last_context.phone_data.price_dh }} DH
+                            {% if last_context.phone_data.storage_gb %}· {{ last_context.phone_data.storage_gb }} Go{% endif %}
+                        </p>
+                        {% if last_context.global_diagnosis %}
+                            <span class="status-pill {% if last_context.global_diagnosis.scam_percentage >= 70 %}global-risk-high{% elif last_context.global_diagnosis.scam_percentage >= 35 %}global-risk-medium{% else %}global-risk-normal{% endif %}">
+                                Risque {{ last_context.global_diagnosis.scam_percentage }}% ({{ last_context.global_diagnosis.risk_label }})
+                            </span>
+                        {% endif %}
+                    {% else %}
+                        <p class="muted-text">Aucune annonce analysée dans cette session.</p>
+                        <a href="{{ url_for('analyze_page') }}" class="quota-link">Analyser une annonce →</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="sidebar-block">
+                <span class="card-eyebrow">QUESTIONS RAPIDES</span>
+                <div class="sidebar-suggestions" id="chatSuggestions">
+                    <button type="button" class="suggestion-chip" data-question="iPhone 17 à 7000 DH, est-ce une arnaque ?">
+                        iPhone 17 à 7000 DH ?
+                    </button>
+                    <button type="button" class="suggestion-chip" data-question="Pourquoi ma dernière annonce analysée est suspecte ou fiable ?">
+                        Expliquer mon analyse
+                    </button>
+                    <button type="button" class="suggestion-chip" data-question="Est-ce qu'un iPhone 13 neuf à 4000 DH est une arnaque ?">
+                        iPhone 13 neuf à 4000 DH ?
+                    </button>
+                    <button type="button" class="suggestion-chip" data-question="Vaut-il mieux 64 Go ou 128 Go ?">
+                        64 Go ou 128 Go ?
+                    </button>
+                    <button type="button" class="suggestion-chip" data-question="Quelles vérifications faire avant d'acheter un téléphone ?">
+                        Vérifications avant achat
+                    </button>
+                    <button type="button" class="suggestion-chip" data-question="Quels sont les abonnements disponibles ?">
+                        Voir les abonnements
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" id="clearChatBtn" class="secondary-btn full-btn">
+                Effacer la discussion
+            </button>
+        </aside>
+
+        <div class="chatbot-main panel">
+            <div class="chatbot-header">
+                <div class="chatbot-avatar">AI</div>
+                <div>
+                    <strong>Assistant FakeMarket AI</strong>
+                    <span class="chatbot-status">● En ligne · Spécialiste marché marocain</span>
+                </div>
+            </div>
+
+            <div id="chatMessages" class="chat-messages chat-messages-full">
+                <div class="bot-message">
+                    Bonjour {% if current_user %}{{ current_user.full_name.split()[0] }} {% endif %}! Je suis le Chatbot FakeMarket AI.
+                    Demandez-moi par exemple si un <strong>iPhone 17 à 7000 DH</strong> est une arnaque, pourquoi votre dernière annonce a obtenu son score, ou quels points vérifier avant d'acheter.
+                </div>
+            </div>
+
+            <form id="chatForm" class="chat-form">
+                <input
+                    type="text"
+                    id="chatInput"
+                    placeholder="Posez votre question (ex : iPhone 17 à 7000 DH, c'est une arnaque ?)..."
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit" class="btn primary-btn">
+                    Envoyer →
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% endblock %}

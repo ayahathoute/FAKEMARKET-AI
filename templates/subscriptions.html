@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Abonnements | FakeMarket AI{% endblock %}
+
+{% block content %}
+<section class="content-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">NOS FORFAITS</span>
+            <h2>Choisissez l'abonnement adapté à vos besoins</h2>
+            <p>Des offres transparentes en Dirhams marocains (DH), sans engagement, modifiables à tout moment.</p>
+        </div>
+    </div>
+
+    {% if current_user %}
+        <div class="active-plan-banner">
+            <div>
+                <span class="card-eyebrow">VOTRE ABONNEMENT ACTUEL</span>
+                <h3>Forfait {{ current_plan.name }} ({{ current_plan.price_dh }} DH {{ current_plan.period }})</h3>
+                <p>
+                    Connecté en tant que <strong>{{ current_user.full_name }}</strong> ({{ current_user.email }}) ·
+                    {% if remaining_analyses is not none %}
+                        <strong>{{ remaining_analyses }} / {{ current_plan.daily_limit }}</strong> analyses restantes aujourd'hui.
+                    {% else %}
+                        <strong>Analyses illimitées</strong> activées.
+                    {% endif %}
+                </p>
+            </div>
+            <a href="{{ url_for('analyze_page') }}" class="btn primary-btn">Lancer une analyse →</a>
+        </div>
+    {% else %}
+        <div class="active-plan-banner">
+            <div>
+                <span class="card-eyebrow">NOUVEAU SUR FAKEMARKET AI ?</span>
+                <h3>Créez un compte pour activer votre forfait</h3>
+                <p>L'inscription prend 30 secondes. Commencez gratuitement ou choisissez directement un forfait Pro ou Business.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="{{ url_for('login', next=url_for('subscriptions_page')) }}" class="secondary-btn">Connexion</a>
+                <a href="{{ url_for('register') }}" class="btn primary-btn">Créer un compte →</a>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="pricing-grid">
+        {% for plan_id, plan in plans.items() %}
+            {% set is_current = current_user and current_plan.id == plan_id %}
+            <div class="pricing-card {% if plan_id == 'pro' %}pricing-featured{% endif %} {% if is_current %}pricing-active{% endif %}">
+                <div class="pricing-top">
+                    <span class="pricing-badge {% if plan_id == 'pro' %}badge-accent{% endif %}">
+                        {% if is_current %}Forfait actif{% else %}{{ plan.badge }}{% endif %}
+                    </span>
+                    <h3>{{ plan.name }}</h3>
+                    <p class="pricing-desc">{{ plan.description }}</p>
+                </div>
+
+                <div class="pricing-price">
+                    <strong>{{ plan.price_dh }} DH</strong>
+                    <span>{{ plan.period }}</span>
+                </div>
+
+                <ul class="pricing-features">
+                    {% for feat in plan.features %}
+                        <li><span>✓</span> {{ feat }}</li>
+                    {% endfor %}
+                </ul>
+
+                {% if is_current %}
+                    <button type="button" class="secondary-btn full-btn" disabled>
+                        ✓ Abonnement actif
+                    </button>
+                {% elif current_user %}
+                    <button
+                        type="button"
+                        class="btn {% if plan_id == 'pro' %}primary-btn{% else %}secondary-btn{% endif %} full-btn choose-plan-btn"
+                        data-plan-id="{{ plan_id }}"
+                        data-plan-name="{{ plan.name }}"
+                        data-plan-price="{{ plan.price_dh }}"
+                    >
+                        {% if plan.price_dh == 0 %}Revenir au plan Gratuit{% else %}Passer au plan {{ plan.name }} →{% endif %}
+                    </button>
+                {% else %}
+                    <a href="{{ url_for('register', plan=plan_id) }}" class="btn {% if plan_id == 'pro' %}primary-btn{% else %}secondary-btn{% endif %} full-btn">
+                        Choisir {{ plan.name }} →
+                    </a>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<div id="paymentModal" class="modal-overlay" hidden>
+    <div class="modal-card panel">
+        <div class="modal-header">
+            <div>
+                <span class="card-eyebrow">ACTIVATION D'ABONNEMENT</span>
+                <h3 id="modalPlanTitle">Passer au plan Pro</h3>
+            </div>
+            <button type="button" id="closeModalBtn" class="modal-close">×</button>
+        </div>
+
+        <p id="modalPlanSummary" class="modal-summary"></p>
+
+        <form method="POST" action="{{ url_for('subscribe_plan') }}" id="subscribeForm">
+            <input type="hidden" name="plan_id" id="modalPlanId">
+
+            <div id="paymentFields" class="payment-fields">
+                <div class="field">
+                    <label for="cardName">Nom sur la carte (Simulation CMI / Visa)</label>
+                    <input type="text" id="cardName" placeholder="Ex. Youssef Benali">
+                </div>
+                <div class="field">
+                    <label for="cardNumber">Numéro de carte (démonstration)</label>
+                    <input type="text" id="cardNumber" placeholder="4532 •••• •••• 1234" maxlength="19">
+                </div>
+                <div class="payment-row">
+                    <div class="field">
+                        <label for="cardExpiry">Expiration</label>
+                        <input type="text" id="cardExpiry" placeholder="12/28" maxlength="5">
+                    </div>
+                    <div class="field">
+                        <label for="cardCvv">CVV</label>
+                        <input type="text" id="cardCvv" placeholder="123" maxlength="4">
+                    </div>
+                </div>
+                <small class="payment-note">Mode démonstration : aucun prélèvement réel n'est effectué.</small>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="cancelModalBtn" class="secondary-btn">Annuler</button>
+                <button type="submit" class="btn primary-btn">Confirmer et activer →</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const modal = document.getElementById("paymentModal");
+const modalTitle = document.getElementById("modalPlanTitle");
+const modalSummary = document.getElementById("modalPlanSummary");
+const modalPlanId = document.getElementById("modalPlanId");
+const paymentFields = document.getElementById("paymentFields");
+
+document.querySelectorAll(".choose-plan-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const id = btn.dataset.planId;
+        const name = btn.dataset.planName;
+        const price = Number(btn.dataset.planPrice);
+        modalPlanId.value = id;
+        modalTitle.textContent = `Activer le forfait ${name}`;
+        modalSummary.textContent = price > 0
+            ? `Montant : ${price} DH / mois. Votre compte bénéficiera immédiatement des avantages du forfait ${name}.`
+            : `Vous êtes sur le point de passer au forfait Gratuit (0 DH / mois, 5 analyses par jour).`;
+        paymentFields.hidden = price === 0;
+        modal.hidden = false;
+    });
+});
+
+function closeModal() { modal.hidden = true; }
+document.getElementById("closeModalBtn")?.addEventListener("click", closeModal);
+document.getElementById("cancelModalBtn")?.addEventListener("click", closeModal);
+modal?.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+</script>
+{% endblock %}
